@@ -65,6 +65,18 @@ public static class CsrGenerator
     private static readonly DerObjectIdentifier CertificateTemplateName = new("1.3.6.1.4.1.311.20.2");
     private static readonly DerObjectIdentifier Uid = new("0.9.2342.19200300.100.1.1");
 
+    // BouncyCastle encodes serialNumber as PrintableString by default, but ZATCA's
+    // "1-x|2-y|3-z" value contains '|', which PrintableString does not allow. ZATCA rejects
+    // such a CSR with "Invalid Request". Encode every value as UTF8String (as OpenSSL does),
+    // except the country code, which must be a PrintableString.
+    private static readonly X509NameEntryConverter Utf8Converter = new Utf8NameEntryConverter();
+
+    private sealed class Utf8NameEntryConverter : X509NameEntryConverter
+    {
+        public override Asn1Object GetConvertedValue(DerObjectIdentifier oid, string value) =>
+            oid.Equals(X509Name.C) ? new DerPrintableString(value) : new DerUtf8String(value);
+    }
+
     public static CsrResult Generate(CsrOptions options)
     {
         var keys = EcKeys.Generate();
@@ -75,7 +87,8 @@ public static class CsrGenerator
     {
         var subject = new X509Name(
             new[] { X509Name.C, X509Name.OU, X509Name.O, X509Name.CN },
-            new[] { options.CountryCode, options.OrganizationUnit, options.OrganizationName, options.CommonName });
+            new[] { options.CountryCode, options.OrganizationUnit, options.OrganizationName, options.CommonName },
+            Utf8Converter);
 
         var sanName = new X509Name(
             new[] { X509Name.SerialNumber, Uid, X509Name.T, new DerObjectIdentifier("2.5.4.26"), X509Name.BusinessCategory },
@@ -86,7 +99,8 @@ public static class CsrGenerator
                 options.InvoiceTypes,
                 options.Location,
                 options.Industry,
-            });
+            },
+            Utf8Converter);
 
         var extensions = new X509ExtensionsGenerator();
         extensions.AddExtension(CertificateTemplateName, false, new DerPrintableString(TemplateName(options.Environment)));

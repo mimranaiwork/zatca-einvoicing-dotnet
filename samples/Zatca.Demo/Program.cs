@@ -79,21 +79,32 @@ var documents = new[]
     Doc("SIM-DN-0001", InvoiceKind.Simplified, DocumentType.DebitNote, 6),
 };
 
-switch (mode)
+try
 {
-    case "offline":
-        RunOffline();
-        break;
-    case "sandbox":
-        await RunOnlineAsync(ZatcaEnvironment.Sandbox, "123345");
-        break;
-    case "simulation":
-        await RunOnlineAsync(ZatcaEnvironment.Simulation, args.ElementAtOrDefault(1)
-            ?? throw new ArgumentException("Pass the OTP from the Fatoora simulation portal: simulation <OTP>"));
-        break;
-    default:
-        Console.Error.WriteLine($"Unknown mode '{mode}'. Use offline, sandbox or simulation <OTP>.");
-        return 1;
+    switch (mode)
+    {
+        case "offline":
+            RunOffline();
+            break;
+        case "sandbox":
+            await RunOnlineAsync(ZatcaEnvironment.Sandbox, "123345");
+            break;
+        case "simulation":
+            await RunOnlineAsync(ZatcaEnvironment.Simulation, args.ElementAtOrDefault(1)
+                ?? throw new ArgumentException("Pass the OTP from the Fatoora simulation portal: simulation <OTP>"));
+            break;
+        default:
+            Console.Error.WriteLine($"Unknown mode '{mode}'. Use offline, sandbox or simulation <OTP>.");
+            return 1;
+    }
+}
+catch (ZatcaApiException ex)
+{
+    Console.Error.WriteLine($"\nZATCA returned HTTP {(int)ex.StatusCode} {ex.StatusCode}.");
+    Console.Error.WriteLine("Response body:");
+    Console.Error.WriteLine(string.IsNullOrWhiteSpace(ex.Body) ? "(empty)" : ex.Body);
+    Console.Error.WriteLine($"\nRequest files (CSR, signed XML) are in {outDir}");
+    return 2;
 }
 
 return 0;

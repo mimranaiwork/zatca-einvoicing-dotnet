@@ -45,6 +45,14 @@ public class OnboardingTests
         Assert.Contains("399999999900003", dirName);
         Assert.Contains("1100", dirName);
 
+        // '|' is not a valid PrintableString character, so the serial number must be a UTF8String.
+        var sanSeq = (Asn1Sequence)X509Name.GetInstance(san.GetNames()[0].Name).ToAsn1Object();
+        foreach (Asn1Set rdn in sanSeq)
+        {
+            var value = ((Asn1Sequence)rdn[0])[1];
+            Assert.IsType<DerUtf8String>(value);
+        }
+
         // The API wants base64 of the PEM text.
         Assert.Equal(result.CsrPem, Encoding.UTF8.GetString(Convert.FromBase64String(result.CsrBase64)));
     }
