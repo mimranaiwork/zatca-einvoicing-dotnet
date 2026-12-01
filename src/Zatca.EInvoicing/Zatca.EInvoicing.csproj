@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>Zatca.EInvoicing</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Muhammad Imran</Authors>
+    <Description>ZATCA (Fatoora) Phase 2 e-invoicing toolkit for .NET: UBL 2.1 invoice generation, TLV QR codes, ECDSA/XAdES cryptographic stamp, CSR generation and a client for the compliance, reporting and clearance APIs.</Description>
+    <PackageTags>zatca;fatoora;e-invoicing;saudi;ubl;xades;einvoice</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Zatca.EInvoicing.Tests" />
+  </ItemGroup>
+
+</Project>
