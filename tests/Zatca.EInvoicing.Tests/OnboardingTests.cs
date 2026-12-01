@@ -41,6 +41,7 @@ public class OnboardingTests
 
         var san = GeneralNames.GetInstance(ext.GetExtension(X509Extensions.SubjectAlternativeName).GetParsedValue());
         var dirName = X509Name.GetInstance(san.GetNames()[0].Name).ToString();
+        Assert.StartsWith("SURNAME=", dirName);
         Assert.Contains("1-TST|2-TST|3-ed22f1d8-e6a2-1118-9b58-d9a8f11e445f", dirName);
         Assert.Contains("399999999900003", dirName);
         Assert.Contains("1100", dirName);

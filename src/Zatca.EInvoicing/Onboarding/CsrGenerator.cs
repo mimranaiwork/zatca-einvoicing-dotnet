@@ -17,7 +17,11 @@ public sealed record CsrOptions
     /// <summary>Common name, e.g. a unique name for the EGS unit.</summary>
     public required string CommonName { get; init; }
 
-    /// <summary>Solution provider name, model or version, and the unit's serial number (SN = 1-x|2-y|3-z).</summary>
+    /// <summary>
+    /// Solution provider name, model or version, and the unit's serial number. ZATCA expects them in the
+    /// SAN as "SN=1-x|2-y|3-z", where SN is OpenSSL's short name for the surname attribute (2.5.4.4),
+    /// not serialNumber (2.5.4.5). A CSR using serialNumber is rejected with "Invalid Request".
+    /// </summary>
     public required string SolutionName { get; init; }
 
     public required string Model { get; init; }
@@ -91,7 +95,7 @@ public static class CsrGenerator
             Utf8Converter);
 
         var sanName = new X509Name(
-            new[] { X509Name.SerialNumber, Uid, X509Name.T, new DerObjectIdentifier("2.5.4.26"), X509Name.BusinessCategory },
+            new[] { X509Name.Surname, Uid, X509Name.T, new DerObjectIdentifier("2.5.4.26"), X509Name.BusinessCategory },
             new[]
             {
                 $"1-{options.SolutionName}|2-{options.Model}|3-{options.SerialNumber}",
